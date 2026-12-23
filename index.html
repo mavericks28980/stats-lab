@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats Lab</title>
+<meta name="description" content="Eight interactive statistics ideas you can play with.">
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Stats Lab">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--soft:#fbf4f4;--ink:#1c1717;--mute:#6b6262;--line:#ecdfe0;--red:#c8102e;--dark:#7d0a1c;--rose:#f0a3ad;--grey:#b2aaaa;--char:#3a3434}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151212;--soft:#201a1b;--ink:#f4eeee;--mute:#b3a9a9;--line:#3a3031;--red:#ff4b5c;--dark:#ffc2c8;--rose:#93404c;--grey:#6e6565;--char:#e4dada}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151212;--soft:#201a1b;--ink:#f4eeee;--mute:#b3a9a9;--line:#3a3031;--red:#ff4b5c;--dark:#ffc2c8;--rose:#93404c;--grey:#6e6565;--char:#e4dada}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,a{-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home header{background:var(--red);color:#fff;padding:22px 16px 20px}
+#home header div,.grid{max-width:1100px;margin:0 auto}
+#home h1{font-size:clamp(38px,8vw,54px)}
+#home header p{margin:6px 0 0;color:#ffe3e6;max-width:56ch}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
+.tile{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);text-decoration:none;transition:transform .15s,border-color .15s}
+.tile:hover{border-color:var(--red);transform:translateY(-2px)}
+.tile svg{width:100%;height:auto;aspect-ratio:2/1;background:var(--bg);border-radius:10px;margin-bottom:6px}
+.tile b{font:700 19px/1.1 "Barlow Condensed",sans-serif}
+.tile span{font-size:13px;line-height:1.35;color:var(--mute)}
+.tile .n{color:var(--red);font:700 14px Barlow,sans-serif}
+</style>
+<div id="home" hidden>
+ <header><div><h1>Stats Lab</h1><p>Eight statistics ideas you can play with. Tap a topic, move the sliders, and watch the picture change.</p></div></header>
+ <nav class="grid" aria-label="Topics">
+  <a class="tile" href="#clt"><svg preserveAspectRatio="xMidYMid meet" data-ic="clt" viewBox="0 0 120 70"></svg><b>Central limit</b><span>Means of samples turn normal, even from a non-normal population.</span></a>
+  <a class="tile" href="#galton"><svg preserveAspectRatio="xMidYMid meet" data-ic="galton" viewBox="0 0 120 70"></svg><b>Galton board</b><span>Random bounces pile up into a bell.</span></a>
+  <a class="tile" href="#ci"><svg preserveAspectRatio="xMidYMid meet" data-ic="ci" viewBox="0 0 120 70"></svg><b>Confidence intervals</b><span>How often does "95%" catch the truth?</span></a>
+  <a class="tile" href="#corr"><svg preserveAspectRatio="xMidYMid meet" data-ic="corr" viewBox="0 0 120 70"></svg><b>Correlation</b><span>How tightly points hug a line. Plus a guessing game.</span></a>
+  <a class="tile" href="#test"><svg preserveAspectRatio="xMidYMid meet" data-ic="test" viewBox="0 0 120 70"></svg><b>Hypothesis test</b><span>p-values, α, power and missed effects.</span></a>
+  <a class="tile" href="#returns"><svg preserveAspectRatio="xMidYMid meet" data-ic="returns" viewBox="0 0 120 70"></svg><b>Market returns</b><span>Fat tails: more extreme days than a bell allows.</span></a>
+  <a class="tile" href="#regress"><svg preserveAspectRatio="xMidYMid meet" data-ic="regress" viewBox="0 0 120 70"></svg><b>Regression to mean</b><span>Why last month's winners cool off.</span></a>
+  <a class="tile" href="#bayes"><svg preserveAspectRatio="xMidYMid meet" data-ic="bayes" viewBox="0 0 120 70"></svg><b>Bayes' theorem</b><span>When a buy signal fires, how likely is a real breakout?</span></a>
+ </nav>
+</div>
+
+<style>
+.pg{height:100dvh;min-height:560px;max-width:1100px;margin:0 auto;padding:0 12px 10px;display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;align-items:center;gap:8px;padding-top:8px}
+.back{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--red);color:#fff;text-decoration:none;font:700 26px/1 Barlow,sans-serif}
+.bar h2{flex:1;font-size:clamp(24px,5.5vw,34px);color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.re{flex:none;width:44px;min-height:44px;padding:0;font-size:22px!important;border-radius:12px;border:2px solid var(--red);background:transparent;color:var(--red);font:600 15px Barlow,sans-serif;cursor:pointer}
+.how{font-size:15px;line-height:1.4;color:var(--mute)}
+.how summary{cursor:pointer;color:var(--red);font-weight:600;font-size:14px;list-style:none;width:max-content;padding:2px 0}
+.how summary::-webkit-details-marker{display:none}
+.how summary::after{content:" ▾"}
+.how[open] summary::after{content:" ▴"}
+.how p{margin:6px 0 0}
+.how .try{color:var(--ink);border-left:3px solid var(--red);padding-left:10px}
+.viz{flex:1;min-height:230px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--bg)}
+.cw{flex:1;position:relative;min-height:0}
+.cw canvas{position:absolute;inset:0;display:block;touch-action:pan-y}
+.read{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px;padding-top:6px;line-height:1.35;color:var(--mute)}.read b{color:var(--ink)}
+.k i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.k b{font-variant-numeric:tabular-nums}
+.read .big{flex-basis:100%;font:700 18px/1.2 "Barlow Condensed",sans-serif;color:var(--ink)}
+.ctl{background:var(--soft);border-radius:14px;padding:2px 14px 8px}
+.s{display:block;padding-top:6px}
+.s span{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:500}
+.s b{color:var(--red);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--red)}
+select{font:15px Barlow,sans-serif;width:100%;min-height:40px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:2px}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;font-weight:500}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.seg{display:flex;gap:6px;padding-top:8px}
+.seg button,.row button{flex:1;min-height:40px;border-radius:10px;border:2px solid var(--red);background:transparent;color:var(--red);font:600 15px Barlow,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true],.row button.on{background:var(--red);color:#fff}
+.row{display:flex;gap:8px;padding-top:8px}
+.note{font-size:13px;color:var(--mute)}
+@media(min-width:900px){
+ .pg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"bar bar" "viz how" "viz ctl";gap:12px 22px;align-content:start}
+ .bar{grid-area:bar}.how{grid-area:how}.viz{grid-area:viz}.ctl{grid-area:ctl;align-self:start}
+}
+</style>
+
+<section id="t-clt" class="pg" hidden>
+ <div class="bar"><a class="back" href="#" aria-label="All topics">‹</a><h2>Central limit</h2><button class="re" data-act="clt" aria-label="Replay" title="Replay">↻</button></div>
+ <details class="how"><summary>How it works</summary>
+  <p>Take many independent random samples of size n from almost any population, and work out each sample's average (x̄). Those averages form a normal, bell-shaped distribution, even when the population itself is not bell-shaped at all.</p>
+  <p><b>Centre:</b> the averages centre on the population mean μ. <b>Spread:</b> their spread, the standard error, shrinks as n grows: σ/√n. <b>Rule of thumb:</b> n ≥ 30 is usually enough; skewed or heavy-tailed data needs more, already-normal data needs less.</p>
+  <p>Top: the population (red dots are the latest sample). Bottom: each dot is one sample's average, stacking up into a bell.</p>
+  <p class="try">Try: "Two humps" with n = 1 (the means copy the population), then n = 5, then 30.</p></details>
+ <div class="viz"><div class="cw"><canvas id="clt-c"></canvas></div><div class="read" id="clt-out"></div></div>
+ <div class="ctl">
+  <label class="s"><span>Population shape</span><select id="clt-src"><option value="bimodal">Two humps</option><option value="skew">Skewed (like waiting times)</option><option value="uniform">Flat (uniform)</option><option value="dice">Dice roll</option></select></label>
+  <label class="s"><span>Sample size n <b id="clt-n-o"></b></span><input type="range" id="clt-n" min="1" max="50" value="5"></label>
+  <label class="s"><span>Number of samples <b id="clt-k-o"></b></span><input type="range" id="clt-k" min="100" max="1000" step="50" value="500"></label>
+ </div>
+</section>
+
+<section id="t-galton" class="pg" hidden>
+ <div class="bar"><a class="back" href="#" aria-label="All topics">‹</a><h2>Galton board</h2><button class="re" data-act="galton" aria-label="New random data" title="New random data">↻</button></div>
+ <details class="how"><summary>How it works</summary>
+  <p>Each ball bounces left or right off every peg; its bin is the number of right bounces. Many small random pushes add up to a binomial distribution, which looks like a bell with enough rows. Dots on the dark line are theory; bars are what fell. Red bins are within 1σ of the centre, pink within 2σ.</p>
+  <p class="try">Try: 80% right with 4 rows is lopsided. Raise rows to 16 and the skew shrinks.</p></details>
+ <div class="viz"><div class="cw"><canvas id="galton-c"></canvas></div><div class="read" id="galton-out"></div></div>
+ <div class="ctl">
+  <label class="s"><span>Rows of pegs <b id="galton-r-o"></b></span><input type="range" id="galton-r" min="3" max="16" value="10"></label>
+  <label class="s"><span>Chance of bouncing right <b id="galton-p-o"></b></span><input type="range" id="galton-p" min="10" max="90" value="50"></label>
+  <label class="s"><span>Number of balls <b id="galton-n-o"></b></span><input type="range" id="galton-n" min="50" max="2000" step="50" value="800"></label>
+ </div>
+</section>
+
+<section id="t-ci" class="pg" hidden>
+ <div class="bar"><a class="back" href="#" aria-label="All topics">‹</a><h2>Confidence intervals</h2><button class="re" data-act="ci" aria-label="New random data" title="New random data">↻</button></div>
+ <details class="how"><summary>How it works</summary>
+  <p>The curve on top shows where sample means land around the true mean of 50. Its shaded middle holds the confidence level (say 95%) of all sample means, within ±z × SE; the dark tails hold the rest.</p><p>Each bar below is one sample's interval, x̄ ± z × SE. When x̄ falls inside the shaded middle, its bar reaches 50; when it falls in a tail, the bar misses (red). That is why about 95 in 100 intervals catch the truth. Samples come from a population with mean 50 and known σ = 10.</p>
+  <p class="try">Try: raise n and bars shorten, but the miss rate stays put. Drop to 80% and count the reds.</p></details>
+ <div class="viz"><div class="cw"><canvas id="ci-c"></canvas></div><div class="read" id="ci-out"></div></div>
+ <div class="ctl">
+  <label class="s"><span>Confidence level <b id="ci-lv-o"></b></span><input type="range" id="ci-lv" min="80" max="99" value="95"></label>
+  <label class="s"><span>Sample size n <b id="ci-n-o"></b></span><input type="range" id="ci-n" min="5" max="100" value="10"></label>
+  <label class="s"><span>Number of samples <b id="ci-k-o"></b></span><input type="range" id="ci-k" min="20" max="100" step="5" value="50"></label>
+ </div>
+</section>
+
+<section id="t-corr" class="pg" hidden>
+ <div class="bar"><a class="back" href="#" aria-label="All topics">‹</a><h2>Correlation</h2><button class="re" data-act="corr" aria-label="New random data" title="New random data">↻</button></div>
+ <details class="how"><summary>How it works</summary>
+  <p>Dots in the red-tinted corners (both above average, or both below) push r up; dots in the grey corners push it down. Turn on the outlier and drag it to see one point swing the line. Switch to "Guess r" to test your eye.</p>
+  <p class="try">Try: r = 0.8 with 15 points, then drag the outlier to the bottom-right corner.</p></details>
+ <div class="viz"><div class="cw"><canvas id="corr-c"></canvas></div><div class="read" id="corr-info"></div></div>
+ <div class="ctl">
+  <div class="seg"><button id="corr-m1" aria-pressed="true" data-act="mode-ex">Explore</button><button id="corr-m2" aria-pressed="false" data-act="mode-gm">Guess r</button></div>
+  <div id="corr-ex">
+   <label class="s"><span>Target correlation <b id="corr-r-o"></b></span><input type="range" id="corr-r" min="-1" max="1" step="0.05" value="0.6"></label>
+   <label class="s"><span>Number of points <b id="corr-n-o"></b></span><input type="range" id="corr-n" min="10" max="200" step="5" value="60"></label>
+   <label class="chk"><input type="checkbox" id="corr-out"> Add one outlier you can drag</label>
+  </div>
+  <div id="corr-gm" hidden>
+   <label class="s"><span>Your guess <b id="corr-guess-o"></b></span><input type="range" id="corr-guess" min="-1" max="1" step="0.01" value="0"></label>
+   <div class="row"><button class="on" data-act="check">Check</button><button data-act="newgame">New plot</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="t-test" class="pg" hidden>
+ <div class="bar"><a class="back" href="#" aria-label="All topics">‹</a><h2>Hypothesis test</h2></div>
+ <details class="how"><summary>How it works</summary>
+  <p>Assume the true mean is 100 (σ = 15). The red curve shows where sample averages land if that's true. Dark-red tails are the rejection zones (area α); pink is the p-value. If pink is smaller than the dark-red zone, reject. The grey dashed curve is the real world; its shaded part, β, is how often you'd miss a real effect.</p>
+  <p class="try">Try: keep x̄ at 104 and raise n. Same gap, much smaller p-value.</p></details>
+ <div class="viz"><div class="cw"><canvas id="test-c"></canvas></div><div class="read" id="test-out"></div></div>
+ <div class="ctl">
+  <label class="s"><span>Your sample mean x̄ <b id="test-x-o"></b></span><input type="range" id="test-x" min="90" max="110" step="0.1" value="104"></label>
+  <label class="s"><span>Sample size n <b id="test-n-o"></b></span><input type="range" id="test-n" min="5" max="200" value="25"></label>
+  <label class="s"><span>Significance level α <b id="test-a-o"></b></span><input type="range" id="test-a" min="1" max="10" value="5"></label>
+  <label class="s"><span>Real true mean <b id="test-m-o"></b></span><input type="range" id="test-m" min="95" max="110" step="0.5" value="105"></label>
+ </div>
+</section>
+
+<section id="t-returns" class="pg" hidden>
+ <div class="bar"><a class="back" href="#" aria-label="All topics">‹</a><h2>Market fat tails</h2><button class="re" data-act="returns" aria-label="New random data" title="New random data">↻</button></div>
+ <details class="how"><summary>How it works</summary>
+  <p>A simulated index, not real Nifty data. Daily returns are measured in σ; the dashed line is what a normal bell predicts. The deeper the red, the more extreme the day. Fat tails mean more 3σ days than the bell allows, which is where simple risk models break.</p>
+  <p class="try">Try: tail heaviness 0 (almost normal), then 10. Compare the 3σ count.</p></details>
+ <div class="viz"><div class="cw"><canvas id="returns-c"></canvas></div><div class="read" id="returns-out"></div></div>
+ <div class="ctl">
+  <label class="s"><span>Annual volatility <b id="returns-v-o"></b></span><input type="range" id="returns-v" min="10" max="35" value="16"></label>
+  <label class="s"><span>Tail heaviness <b id="returns-t-o"></b></span><input type="range" id="returns-t" min="0" max="10" value="8"></label>
+  <label class="s"><span>History length <b id="returns-y-o"></b></span><input type="range" id="returns-y" min="1" max="20" value="10"></label>
+ </div>
+</section>
+
+<section id="t-regress" class="pg" hidden>
+ <div class="bar"><a class="back" href="#" aria-label="All topics">‹</a><h2>Regression to mean</h2><button class="re" data-act="regress" aria-label="New random data" title="New random data">↻</button></div>
+ <details class="how"><summary>How it works</summary>
+  <p>Each dot is a simulated stock: last month's return across, this month's up. Returns are part skill, part luck. Last month's top group (red) was usually lucky as well as good. Luck doesn't repeat, so they fall back toward the average. The less skill counts, the stronger the pull.</p>
+  <p class="try">Try: skill 10% and the winners lose almost all their lead. At 90% they keep most of it.</p></details>
+ <div class="viz"><div class="cw"><canvas id="regress-c"></canvas></div><div class="read" id="regress-out"></div></div>
+ <div class="ctl">
+  <label class="s"><span>Share of return from skill <b id="regress-s-o"></b></span><input type="range" id="regress-s" min="0" max="100" step="5" value="30"></label>
+  <label class="s"><span>Number of stocks <b id="regress-n-o"></b></span><input type="range" id="regress-n" min="50" max="500" step="10" value="200"></label>
+  <label class="s"><span>Top group size <b id="regress-t-o"></b></span><input type="range" id="regress-t" min="5" max="30" value="10"></label>
+ </div>
+</section>
+
+<section id="t-bayes" class="pg" hidden>
+ <div class="bar"><a class="back" href="#" aria-label="All topics">‹</a><h2>Bayes: buy signals</h2></div>
+ <details class="how"><summary>How it works</summary>
+  <p>Picture 1,000 chart setups. Only a few turn into real breakouts (the base rate). Your indicator fires on most real breakouts (hit rate), but it also fires on some duds (false signals).</p>
+  <p>Bayes asks: when the signal fires, how likely is a real breakout? Red dots are real breakouts it caught, maroon ones it missed, pink dots are false signals and grey are duds it rightly ignored. When breakouts are rare, false signals can swamp the real ones, so even a "90% accurate" signal can be wrong most of the time.</p>
+  <p class="try">Try: base rate 5%, both accuracies 90%. Then raise the false-signal filter to 99% and watch the odds jump.</p></details>
+ <div class="viz"><div class="cw"><canvas id="bayes-c"></canvas></div><div class="read" id="bayes-out"></div></div>
+ <div class="ctl">
+  <label class="s"><span>Setups that become real breakouts <b id="bayes-b-o"></b></span><input type="range" id="bayes-b" min="0.5" max="30" step="0.5" value="5"></label>
+  <label class="s"><span>Signal fires on real breakouts <b id="bayes-s-o"></b></span><input type="range" id="bayes-s" min="50" max="99.5" step="0.5" value="90"></label>
+  <label class="s"><span>Signal stays quiet on duds <b id="bayes-p-o"></b></span><input type="range" id="bayes-p" min="50" max="99.5" step="0.5" value="90"></label>
+ </div>
+</section>
+
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const C={};
+const readC=()=>{const s=getComputedStyle(document.documentElement);['ink','mute','line','red','dark','rose','grey','char','bg'].forEach(k=>C[k]=s.getPropertyValue('--'+k).trim())};
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const rn=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())};
+const pdf=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+const cdf=z=>{const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+const inv=p=>{let a=-8,b=8;for(let i=0;i<60;i++){const m=(a+b)/2;if(cdf(m)<p)a=m;else b=m}return (a+b)/2};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fx=(v,d=1)=>(v>=0?'+':'−')+Math.abs(v).toFixed(d);
+
+function cv(id){const c=$(id),p=c.parentElement,w=p.clientWidth,h=Math.max(150,p.clientHeight),d=devicePixelRatio||1;c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=w+'px';c.style.height=h+'px';const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return {x,w,h}}
+function lab(x,t,X,Y,col,al='center',f='13px'){x.fillStyle=col;x.font=f+' Barlow, sans-serif';x.textAlign=al;x.textBaseline='top';x.fillText(t,X,Y)}
+function nt(a,b,n=6){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,5,10].map(k=>k*p).find(k=>k>=r),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)o.push(+v.toFixed(8));return o}
+function axis(x,w,yb,m,a,b,ticks,f){const sx=v=>m.l+(v-a)/(b-a)*(w-m.l-m.r);x.strokeStyle=C.line;x.lineWidth=1;x.beginPath();x.moveTo(m.l,yb+.5);x.lineTo(w-m.r,yb+.5);x.stroke();ticks.forEach(t=>lab(x,f?f(t):String(t),sx(t),yb+4,C.mute));return sx}
+function hist(vals,a,b,nb){const c=new Array(nb).fill(0),bw=(b-a)/nb;vals.forEach(v=>{const i=Math.floor((v-a)/bw);if(i>=0&&i<nb)c[i]++});return {c,bw}}
+const ch=(col,l,v)=>`<span class="k"><i style="background:${col}"></i>${l}${v!==''?` <b>${v}</b>`:''}</span>`;
+const nk=(l,v)=>`<span class="k">${l} <b>${v}</b></span>`;
+
+/* ---------- home icons ---------- */
+function icons(){const R='var(--red)',G='var(--grey)',K='var(--char)',D='var(--dark)',P='var(--rose)';
+ const bell=(cx,s,y0,hh)=>{let p='';for(let i=0;i<=40;i++){const x=cx-3*s+6*s*i/40,z=(x-cx)/s;p+=(i?'L':'M')+x.toFixed(1)+' '+(y0-hh*Math.exp(-z*z/2)).toFixed(1)}return p};
+ const I={
+  clt:()=>{let s='';[4,9,15,22,26,22,15,9,4].forEach((v,i)=>s+=`<rect x="${24+i*8}" y="${62-v*1.8}" width="6" height="${v*1.8}" fill="${i>2&&i<6?R:P}"/>`);return s+`<path d="${bell(60,12,62,48)}" fill="none" stroke="${K}" stroke-width="2"/>`},
+  galton:()=>{let s='';for(let k=0;k<5;k++)for(let j=0;j<=k;j++)s+=`<circle cx="${60+(j-k/2)*12}" cy="${8+k*7}" r="1.8" fill="${G}"/>`;[3,9,15,9,3].forEach((v,i)=>s+=`<rect x="${32+i*12}" y="${64-v*1.6}" width="10" height="${v*1.6}" fill="${i==2?R:P}"/>`);return s+`<circle cx="62" cy="40" r="3" fill="${R}"/>`},
+  ci:()=>{let s=`<line x1="60" y1="4" x2="60" y2="66" stroke="${K}" stroke-width="2"/>`;[[52,74],[45,68],[63,90],[40,64],[50,72],[22,50],[48,76]].forEach(([a,b],i)=>{const m=a>60||b<60;s+=`<line x1="${a}" y1="${10+i*8}" x2="${b}" y2="${10+i*8}" stroke="${m?R:G}" stroke-width="${m?4:3}" stroke-linecap="round"/>`});return s},
+  corr:()=>{let s='',seed=3;const r=()=>(seed=(seed*9301+49297)%233280)/233280;for(let i=0;i<26;i++){const x=12+r()*96,y=60-(x-12)*.48-r()*18;s+=`<circle cx="${x}" cy="${y}" r="2.6" fill="${i%5?R:G}"/>`}return s+`<line x1="10" y1="56" x2="110" y2="12" stroke="${K}" stroke-width="2"/>`},
+  test:()=>{const p=bell(52,12,62,50);return `<path d="${p} L88 62 L16 62Z" fill="${rgba2(P)}"/><path d="M16 62 ${bell(52,12,62,50).replace(/^M/,'L')}" fill="none"/><rect x="14" y="54" width="14" height="8" fill="${D}"/><rect x="76" y="54" width="14" height="8" fill="${D}"/><path d="${p}" fill="none" stroke="${R}" stroke-width="2"/><path d="${bell(72,12,62,50)}" fill="none" stroke="${K}" stroke-width="1.6" stroke-dasharray="4 3"/>`},
+  returns:()=>{let s='';[1,1,2,3,6,12,24,40,24,12,6,3,2,1,1].forEach((v,i)=>{const a=Math.abs(i-7);s+=`<rect x="${4+i*7.5}" y="${62-v*1.3}" width="6" height="${Math.max(2,v*1.3)}" fill="${a<2?P:a<4?R:D}"/>`});return s+`<path d="${bell(60,11,62,46)}" fill="none" stroke="${K}" stroke-width="1.5" stroke-dasharray="3 3"/>`},
+  regress:()=>{let s=`<line x1="8" y1="64" x2="112" y2="6" stroke="${G}" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="82" y="4" width="34" height="62" fill="${rgba2(P)}"/>`,seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;for(let i=0;i<28;i++){const x=10+r()*100,y=46-(x-10)*.2-r()*22;s+=`<circle cx="${x}" cy="${y}" r="2.4" fill="${x>82?R:G}"/>`}return s+`<line x1="8" y1="50" x2="112" y2="24" stroke="${K}" stroke-width="2"/>`},
+  bayes:()=>{let s='';for(let i=0;i<60;i++){const c=i<4?R:i<5?D:i<12?P:G;s+=`<circle cx="${12+(i%12)*8.7}" cy="${12+Math.floor(i/12)*11.5}" r="3.2" fill="${c}"/>`}return s}};
+ document.querySelectorAll('svg[data-ic]').forEach(s=>s.innerHTML=I[s.dataset.ic]())}
+const rgba2=v=>v.replace('var(','color-mix(in srgb, var(').replace(')',') 35%, transparent)');
+
+/* ---------- Central limit ---------- */
+const POP={
+ bimodal:{lo:-4,hi:4,pdf:v=>.4*pdf((v+1.4)/.7)/.7+.6*pdf((v-1.3)/.5)/.5,g:()=>Math.random()<.4?-1.4+.7*rn():1.3+.5*rn(),m:.22,s:1.4476},
+ skew:{lo:-.4,hi:5,pdf:v=>v<0?0:Math.exp(-v),g:()=>-Math.log(1-Math.random()),m:1,s:1},
+ uniform:{lo:-.3,hi:1.3,pdf:v=>v>=0&&v<=1?1:0,g:()=>Math.random(),m:.5,s:Math.sqrt(1/12)},
+ dice:{lo:.3,hi:6.7,disc:1,g:()=>1+Math.floor(Math.random()*6),m:3.5,s:Math.sqrt(35/12)}};
+const CL={means:[],pts:[],fr:0};
+function cltAdd(){const S=POP[$('clt-src').value],n=+$('clt-n').value,p=[];let t=0;for(let j=0;j<n;j++){const v=S.g();p.push(v);t+=v}CL.pts=p;CL.means.push(t/n)}
+function cltReset(){CL.means=[];CL.pts=[];CL.fr=0;if(RM){const T=+$('clt-k').value;while(CL.means.length<T)cltAdd()}if(cur==='clt')cltDraw()}
+function cltStep(){const T=+$('clt-k').value;CL.fr++;if(CL.means.length<12){if(CL.fr%9===0)cltAdd()}else for(let i=0;i<Math.ceil(T/110)&&CL.means.length<T;i++)cltAdd()}
+function shape(a){const n=a.length,m=a.reduce((p,q)=>p+q,0)/n;let m2=0,m3=0,m4=0;a.forEach(v=>{const d=v-m;m2+=d*d;m3+=d*d*d;m4+=d*d*d*d});m2/=n;m3/=n;m4/=n;return {m,sd:Math.sqrt(m2),sk:m3/m2**1.5,ku:m4/(m2*m2)-3}}
+function badge(x,t,X,Y,bg,fg){x.font='700 12px Barlow, sans-serif';const tw=x.measureText(t).width+14;x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(X-tw,Y,tw,20,10):x.rect(X-tw,Y,tw,20);x.fill();x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(t,X-tw/2,Y+10.5)}
+function arrowH(x,x0,x1,y,col,t){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(x0,y);x.lineTo(x1,y);x.stroke();x.beginPath();x.moveTo(x1,y);x.lineTo(x1-7,y-4);x.lineTo(x1-7,y+4);x.fill();lab(x,t,x1+5,y-9,col,'left','italic 700 15px')}
+function cltDraw(){
+ const S=POP[$('clt-src').value],n=+$('clt-n').value,T=+$('clt-k').value,se=S.s/Math.sqrt(n),M=CL.means,N=M.length;
+ const {x,w,h}=cv('clt-c'),hor=w>=620;
+ let P,A,Q;
+ if(hor){const pw=w*.41;P={x:0,y:0,w:pw,h};A={x:pw,y:0,w:w-2*pw,h};Q={x:w-pw,y:0,w:pw,h}}
+ else{const ph=Math.round(h*.36),ah=40;P={x:0,y:0,w,h:ph};A={x:0,y:ph,w,h:ah};Q={x:0,y:ph+ah,w,h:h-ph-ah}}
+ const SX=R=>v=>R.x+10+(v-S.lo)/(S.hi-S.lo)*(R.w-20);
+ const st=N>=100?shape(M):null,isN=n>1&&st&&Math.abs(st.sk)<.3&&Math.abs(st.ku)<.6;
+ // population
+ const px=SX(P),pb=P.y+P.h-20,pt=P.y+26;
+ lab(x,'Population',P.x+10,P.y+2,C.ink,'left','700 15px');badge(x,'NOT normal',P.x+P.w-8,P.y,C.dark,C.bg);
+ if(S.disc){const hh=(pb-pt)*.7;for(let k=1;k<=6;k++){x.fillStyle=rgba(C.grey,.6);x.fillRect(px(k)-(px(1.35)-px(1)),pb-hh,(px(1.7)-px(1)),hh)}}
+ else{let mx=0;for(let i=0;i<=200;i++)mx=Math.max(mx,S.pdf(S.lo+(S.hi-S.lo)*i/200));const py=v=>pb-S.pdf(v)/mx*(pb-pt);
+  x.beginPath();x.moveTo(px(S.lo),pb);for(let i=0;i<=300;i++){const v=S.lo+(S.hi-S.lo)*i/300;x.lineTo(px(v),py(v))}x.lineTo(px(S.hi),pb);x.closePath();x.fillStyle=rgba(C.grey,.3);x.fill();x.strokeStyle=C.char;x.lineWidth=2;x.stroke()}
+ x.strokeStyle=C.char;x.lineWidth=1.5;x.beginPath();x.moveTo(P.x+8,pb+.5);x.lineTo(P.x+P.w-8,pb+.5);x.stroke();
+ lab(x,'μ',px(S.m),pb+2,C.ink,'center','italic 700 15px');
+ x.setLineDash([3,3]);x.strokeStyle=C.mute;x.lineWidth=1;x.beginPath();x.moveTo(px(S.m),pt);x.lineTo(px(S.m),pb);x.stroke();x.setLineDash([]);
+ arrowH(x,px(S.m),px(S.m+S.s),pt+(pb-pt)*.18,C.char,'σ');
+ CL.pts.slice(0,60).forEach(v=>{x.fillStyle=C.red;x.beginPath();x.arc(px(v)+(S.disc?(Math.random()-.5)*6:0),pb-4,3.2,0,7);x.fill()});
+ // arrow
+ x.strokeStyle=C.red;x.fillStyle=C.red;x.lineWidth=2.5;
+ if(hor){const y=A.h*.5,x0=A.x+8,x1=A.x+A.w-8;x.beginPath();x.moveTo(x0,y);x.lineTo(x1,y);x.stroke();x.beginPath();x.moveTo(x1,y);x.lineTo(x1-10,y-6);x.lineTo(x1-10,y+6);x.fill();
+  lab(x,'samples',(x0+x1)/2,y-46,C.ink,'center','600 14px');lab(x,`of size n = ${n}`,(x0+x1)/2,y-28,C.ink,'center','600 14px');lab(x,'average each → x̄',(x0+x1)/2,y+10,C.mute,'center','600 13px')}
+ else{const cx=w*.16,y0=A.y+4,y1=A.y+A.h-4;x.beginPath();x.moveTo(cx,y0);x.lineTo(cx,y1);x.stroke();x.beginPath();x.moveTo(cx,y1);x.lineTo(cx-6,y1-9);x.lineTo(cx+6,y1-9);x.fill();
+  lab(x,`take n = ${n} values, average them → one x̄`,cx+14,A.y+A.h/2-9,C.ink,'left','600 14px')}
+ // sampling distribution
+ const qx=SX(Q),qb=Q.y+Q.h-20,qt=Q.y+26;
+ lab(x,'Sample means x̄',Q.x+10,Q.y+2,C.ink,'left','700 15px');
+ if(st)badge(x,isN?'≈ NORMAL ✓':'not normal yet',Q.x+Q.w-8,Q.y,isN?C.red:C.grey,isN?'#fff':C.ink);
+ const nb=56,bw=(S.hi-S.lo)/nb,c=new Array(nb).fill(0);M.forEach(v=>{const i=Math.floor((v-S.lo)/bw);if(i>=0&&i<nb)c[i]++});
+ const est=T*Math.min(S.disc&&n===1?1/6:1,bw*pdf(0)/se),top=Math.max(Math.max(...c),est*1.05,8),u=(qb-qt)/top,bp=(qx(S.lo+bw)-qx(S.lo));
+ const lastBin=N?Math.floor((M[N-1]-S.lo)/bw):-1;
+ c.forEach((k,i)=>{if(!k)return;const X=qx(S.lo+(i+.5)*bw);
+  if(u>=4&&bp>=4){const d=Math.min(u,bp),r=d*.42;for(let j=0;j<k;j++){x.fillStyle=(i===lastBin&&j===k-1)?C.red:C.char;x.beginPath();x.arc(X,qb-d*(j+.5),r,0,7);x.fill()}}
+  else{x.fillStyle=C.char;x.fillRect(X-bp/2+.3,qb-k*u,Math.max(1,bp-.6),k*u);if(i===lastBin){x.fillStyle=C.red;x.fillRect(X-bp/2+.3,qb-k*u-3,Math.max(1,bp-.6),3)}}});
+ if(N>=30){x.beginPath();for(let i=0;i<=300;i++){const v=S.lo+(S.hi-S.lo)*i/300,yy=qb-Math.min(qb-Q.y,N*bw*pdf((v-S.m)/se)/se*u);i?x.lineTo(qx(v),yy):x.moveTo(qx(v),yy)}x.strokeStyle=C.red;x.lineWidth=2.5;x.stroke()}
+ x.strokeStyle=C.char;x.lineWidth=1.5;x.beginPath();x.moveTo(Q.x+8,qb+.5);x.lineTo(Q.x+Q.w-8,qb+.5);x.stroke();
+ lab(x,'μ',qx(S.m),qb+2,C.ink,'center','italic 700 15px');
+ arrowH(x,qx(S.m),Math.max(qx(S.m+se),qx(S.m)+10),qt+12,C.red,'σ/√n');
+ if(N){x.fillStyle=C.red;x.beginPath();x.moveTo(qx(M[N-1]),qb+1);x.lineTo(qx(M[N-1])-5,qb+9);x.lineTo(qx(M[N-1])+5,qb+9);x.fill()}
+ const msg=n===1?'n = 1: the means simply copy the population':N<T&&N<100?`Collecting samples… ${N} / ${T}`:isN?'Population isn’t normal, yet the sample means are':'Not bell-shaped yet: raise n';
+ $('clt-out').innerHTML=`<span class="big" style="color:${isN?C.red:C.ink}">${msg}</span>`+nk('Samples',`${N} / ${T}`)+(st?nk('Spread of x̄',st.sd.toFixed(3))+nk('σ/√n',se.toFixed(3)):'');
+}
+
+/* ---------- Galton ---------- */
+const G={bins:[],balls:[],done:0,sent:0,N:0,R:0,p:.5};
+function pmf(R,k,p){let l=0;for(let i=1;i<=k;i++)l+=Math.log(R-k+i)-Math.log(i);return Math.exp(l+k*Math.log(p)+(R-k)*Math.log(1-p))}
+function galReset(){G.R=+$('galton-r').value;G.p=+$('galton-p').value/100;G.N=+$('galton-n').value;G.bins=new Array(G.R+1).fill(0);G.balls=[];G.done=0;G.sent=0;
+ if(RM){for(let i=0;i<G.N;i++){let s=0;for(let j=0;j<G.R;j++)s+=Math.random()<G.p?1:0;G.bins[s]++}G.done=G.sent=G.N}
+ if(cur==='galton')galDraw()}
+function galStep(){const rate=Math.max(1,Math.ceil(G.N/220));for(let i=0;i<rate&&G.sent<G.N;i++){G.balls.push({t:0,d:Array.from({length:G.R},()=>Math.random()<G.p?1:0)});G.sent++}
+ G.balls.forEach(b=>b.t+=.28);
+ G.balls=G.balls.filter(b=>{if(b.t>=G.R+1){G.bins[b.d.reduce((s,v)=>s+v,0)]++;G.done++;return false}return true})}
+function galDraw(){
+ const {x,w,h}=cv('galton-c'),R=G.R,cx=w/2,top=10,pegB=h*.44,dy=(pegB-top)/R,sp=Math.min((w-16)/(R+1),dy*2.2),bt=h-20,bh=bt-pegB-14;
+ const mu=R*G.p,sd=Math.sqrt(R*G.p*(1-G.p));
+ x.fillStyle=C.grey;for(let k=0;k<R;k++)for(let j=0;j<=k;j++){x.beginPath();x.arc(cx+(j-k/2)*sp,top+k*dy,Math.max(1.5,Math.min(3,sp*.09)),0,7);x.fill()}
+ let em=0;for(let j=0;j<=R;j++)em=Math.max(em,pmf(R,j,G.p));const scale=G.N*em*1.12;
+ for(let j=0;j<=R;j++){const X=cx+(j-R/2)*sp,z=Math.abs(j-mu)/sd,hh=G.bins[j]/scale*bh;x.fillStyle=z<=1?C.red:z<=2?C.rose:C.grey;x.fillRect(X-sp/2+1.5,bt-hh,sp-3,hh);
+  x.strokeStyle=C.line;x.lineWidth=1;x.beginPath();x.moveTo(X-sp/2,pegB+6);x.lineTo(X-sp/2,bt);x.stroke();
+  if(sp>=18)lab(x,String(j),X,bt+4,C.mute)}
+ x.beginPath();for(let j=0;j<=R;j++){const X=cx+(j-R/2)*sp,Y=bt-G.N*pmf(R,j,G.p)/scale*bh;j?x.lineTo(X,Y):x.moveTo(X,Y)}x.strokeStyle=C.char;x.lineWidth=2;x.stroke();
+ for(let j=0;j<=R;j++){const X=cx+(j-R/2)*sp,Y=bt-G.N*pmf(R,j,G.p)/scale*bh;x.fillStyle=C.char;x.beginPath();x.arc(X,Y,2.6,0,7);x.fill()}
+ const br=Math.max(2,Math.min(4.5,sp*.2));x.fillStyle=C.red;
+ G.balls.forEach(b=>{const rk=k=>{let s=0;for(let i=0;i<Math.min(k,R);i++)s+=b.d[i];return s};const P=k=>[cx+(rk(k)-Math.min(k,R)/2)*sp,k<=R?top+k*dy-br-2:pegB+20];const k=Math.floor(b.t),f=b.t-k,a=P(k),c=P(k+1);x.beginPath();x.arc(a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f,br,0,7);x.fill()});
+ let s=0;G.bins.forEach((c,j)=>s+=c*j);const om=G.done?s/G.done:0;
+ $('galton-out').innerHTML=nk('Landed',`${G.done} / ${G.N}`)+nk('Average bin',`${om.toFixed(2)} (theory ${mu.toFixed(1)})`);
+}
+
+/* ---------- Confidence intervals ---------- */
+const CI={iv:[],t0:0};
+function ciGen(anim){const n=+$('ci-n').value,k=+$('ci-k').value;CI.iv=[];for(let i=0;i<k;i++){let s=0;for(let j=0;j<n;j++)s+=50+10*rn();CI.iv.push(s/n)}CI.t0=anim&&!RM?performance.now():0}
+function ciDraw(){
+ const n=+$('ci-n').value,k=CI.iv.length,cf=+$('ci-lv').value/100,z=inv(1-(1-cf)/2),se=10/Math.sqrt(n),hw=z*se;
+ const {x,w,h}=cv('ci-c'),m={l:6,r:6,b:20},yb=h-m.b,sx=axis(x,w,yb,m,34,66,[35,40,45,50,55,60,65]);
+ const hc=clamp(h*.32,80,150),cb=hc,pk=pdf(0)/se,f=v=>pdf((v-50)/se)/se,sy=v=>cb-v/pk*(hc-34);
+ const area=(u,v,col)=>{u=Math.max(u,34);v=Math.min(v,66);if(v<=u)return;x.beginPath();x.moveTo(sx(u),cb);for(let i=0;i<=120;i++){const t=u+(v-u)*i/120;x.lineTo(sx(t),sy(f(t)))}x.lineTo(sx(v),cb);x.closePath();x.fillStyle=col;x.fill()};
+ area(34,50-hw,rgba(C.dark,.8));area(50+hw,66,rgba(C.dark,.8));area(50-hw,50+hw,rgba(C.red,.22));
+ x.beginPath();for(let i=0;i<=300;i++){const t=34+32*i/300;i?x.lineTo(sx(t),sy(f(t))):x.moveTo(sx(t),sy(f(t)))}x.strokeStyle=C.red;x.lineWidth=2;x.stroke();
+ x.strokeStyle=C.line;x.lineWidth=1;x.beginPath();x.moveTo(m.l,cb+.5);x.lineTo(w-m.r,cb+.5);x.stroke();
+ lab(x,`${Math.round(cf*100)}% of means`,sx(50),sy(pk*.38),C.ink,'center','700 13px');
+ const tl=`${((1-cf)/2*100).toFixed(1)}%`;
+ lab(x,tl,sx(50-hw)-6,cb-16,C.dark,'right','700 13px');lab(x,tl,sx(50+hw)+6,cb-16,C.dark,'left','700 13px');
+ const t2=cb+22,shown=CI.t0?Math.min(k,Math.floor((performance.now()-CI.t0)/900*k)):k;
+ x.setLineDash([3,4]);x.strokeStyle=rgba(C.red,.6);x.lineWidth=1;x.beginPath();[50-hw,50+hw].forEach(v=>{x.moveTo(sx(v),cb);x.lineTo(sx(v),yb)});x.stroke();x.setLineDash([]);
+ x.strokeStyle=C.char;x.lineWidth=2;x.beginPath();x.moveTo(sx(50),18);x.lineTo(sx(50),yb);x.stroke();
+ const rh=(yb-t2)/k;let hit=0;x.lineCap='round';
+ for(let i=0;i<shown;i++){const v=CI.iv[i],ok=Math.abs(v-50)<=hw,y=t2+(i+.5)*rh;hit+=ok?1:0;x.strokeStyle=ok?C.grey:C.red;x.lineWidth=clamp(rh*(ok?.45:.75),1.5,ok?4:5);x.beginPath();x.moveTo(sx(Math.max(34,v-hw)),y);x.lineTo(sx(Math.min(66,v+hw)),y);x.stroke();x.fillStyle=ok?C.char:C.red;x.beginPath();x.arc(sx(v),y,clamp(rh*.35,1.3,3),0,7);x.fill()}
+ x.lineCap='butt';
+ $('ci-out').innerHTML=`<span class="big">${hit} of ${shown} intervals caught 50 <span style="color:${C.mute};font-weight:600">· aim ${Math.round(cf*100)}%</span></span>`;
+}
+
+/* ---------- Correlation ---------- */
+const CO={x:[],e:[],o:{x:2.7,y:-2.7},drag:false,map:null,mode:'ex'};
+function coGen(){const n=+$('corr-n').value;CO.x=[];CO.e=[];for(let i=0;i<n;i++){CO.x.push(rn());CO.e.push(rn())}}
+function st(p){const n=p.length;let mx=0,my=0;p.forEach(q=>{mx+=q[0];my+=q[1]});mx/=n;my/=n;let a=0,b=0,c=0;p.forEach(q=>{const dx=q[0]-mx,dy=q[1]-my;a+=dx*dx;b+=dy*dy;c+=dx*dy});return {mx,my,r:c/Math.sqrt(a*b)||0,b:a?c/a:0}}
+function coDraw(){
+ if(CO.mode==='gm')return ggDraw();
+ const r=+$('corr-r').value,p=CO.x.map((v,i)=>[v,r*v+Math.sqrt(Math.max(0,1-r*r))*CO.e[i]]),on=$('corr-out').checked,all=on?p.concat([[CO.o.x,CO.o.y]]):p,s0=st(p),s1=st(all);
+ const {x,w,h}=cv('corr-c'),m={l:4,r:4,t:4,b:4},L=3.6,Ly=3.6;
+ const sx=v=>m.l+(v+L)/(2*L)*(w-m.l-m.r),sy=v=>h-m.b-(v+Ly)/(2*Ly)*(h-m.t-m.b);CO.map={w,h,m,L};
+ const X=sx(s1.mx),Y=sy(s1.my);
+ x.fillStyle=rgba(C.red,.08);x.fillRect(X,m.t,w-m.r-X,Y-m.t);x.fillRect(m.l,Y,X-m.l,h-m.b-Y);
+ x.fillStyle=rgba(C.grey,.16);x.fillRect(m.l,m.t,X-m.l,Y-m.t);x.fillRect(X,Y,w-m.r-X,h-m.b-Y);
+ x.setLineDash([4,4]);x.strokeStyle=C.mute;x.lineWidth=1;x.beginPath();x.moveTo(X,m.t);x.lineTo(X,h-m.b);x.moveTo(m.l,Y);x.lineTo(w-m.r,Y);x.stroke();x.setLineDash([]);
+ p.forEach(q=>{const d=(q[0]-s1.mx)*(q[1]-s1.my);x.fillStyle=d>=0?C.red:C.char;x.beginPath();x.arc(sx(q[0]),sy(q[1]),3.4,0,7);x.fill()});
+ x.save();x.beginPath();x.rect(m.l,m.t,w-m.l-m.r,h-m.t-m.b);x.clip();
+ const ln=(s,col,d,lw)=>{x.strokeStyle=col;x.lineWidth=lw;x.setLineDash(d);x.beginPath();x.moveTo(sx(-L),sy(s.my+s.b*(-L-s.mx)));x.lineTo(sx(L),sy(s.my+s.b*(L-s.mx)));x.stroke();x.setLineDash([])};
+ if(on){ln(s0,C.grey,[6,5],1.6);ln(s1,C.dark,[],3)}else ln(s0,C.dark,[],3);
+ x.restore();
+ if(on){const ox=sx(CO.o.x),oy=sy(CO.o.y);x.fillStyle=rgba(C.red,.22);x.beginPath();x.arc(ox,oy,16,0,7);x.fill();x.fillStyle=C.red;x.beginPath();x.arc(ox,oy,7,0,7);x.fill();x.strokeStyle=C.bg;x.lineWidth=2;x.stroke();lab(x,'drag me',clamp(ox,40,w-40),oy+(oy>h-50?-36:18),C.ink,'center','600 13px')}
+ $('corr-c').style.touchAction=on?'none':'pan-y';
+ $('corr-info').innerHTML=nk('r',s0.r.toFixed(2))+(on?nk('with outlier',s1.r.toFixed(2)):'');
+}
+{const cc=$('corr-c');
+ const mv=e=>{const b=cc.getBoundingClientRect(),M=CO.map,px=e.clientX-b.left,py=e.clientY-b.top;CO.o.x=clamp((px-M.m.l)/(M.w-M.m.l-M.m.r)*2*M.L-M.L,-3.4,3.4);CO.o.y=clamp((M.h-M.m.b-py)/(M.h-M.m.t-M.m.b)*2*M.L-M.L,-3.4,3.4);coDraw()};
+ cc.addEventListener('pointerdown',e=>{if(CO.mode!=='ex'||!$('corr-out').checked||!CO.map)return;CO.drag=true;try{cc.setPointerCapture(e.pointerId)}catch(_){}mv(e)});
+ cc.addEventListener('pointermove',e=>{if(CO.drag)mv(e)});
+ ['pointerup','pointercancel'].forEach(t=>cc.addEventListener(t,()=>{CO.drag=false}));}
+let GG=null;
+function ggNew(){const r=Math.random()*1.9-.95,p=[];for(let i=0;i<80;i++){const a=rn(),e=rn();p.push([a,r*a+Math.sqrt(1-r*r)*e])}GG={p,s:st(p),done:false,msg:'Set the slider to your guess, then press Check.'};if(CO.mode==='gm')ggDraw()}
+function ggDraw(){if(!GG)return;const {x,w,h}=cv('corr-c'),L=3.6,m=4,sx=v=>m+(v+L)/(2*L)*(w-2*m),sy=v=>h-m-(v+L)/(2*L)*(h-2*m);
+ x.strokeStyle=C.line;x.setLineDash([4,4]);x.beginPath();x.moveTo(w/2,m);x.lineTo(w/2,h-m);x.moveTo(m,h/2);x.lineTo(w-m,h/2);x.stroke();x.setLineDash([]);
+ GG.p.forEach(q=>{x.fillStyle=GG.done?C.red:C.char;x.beginPath();x.arc(sx(q[0]),sy(q[1]),3.4,0,7);x.fill()});
+ if(GG.done){const s=GG.s;x.save();x.beginPath();x.rect(0,0,w,h);x.clip();x.strokeStyle=C.dark;x.lineWidth=3;x.beginPath();x.moveTo(sx(-L),sy(s.my+s.b*(-L-s.mx)));x.lineTo(sx(L),sy(s.my+s.b*(L-s.mx)));x.stroke();x.restore()}
+ $('corr-info').innerHTML=`<span class="k">${GG.msg}</span>`}
+function ggCheck(){if(!GG)return;GG.done=true;const g=+$('corr-guess').value,d=Math.abs(g-GG.s.r);GG.msg=`Actual r = <b>${GG.s.r.toFixed(2)}</b>, you were off by <b>${d.toFixed(2)}</b>. `+(d<.05?'Sharp eye.':d<.15?'Close.':d<.3?'Not bad.':'Way off. Try another.');ggDraw()}
+function coMode(m){CO.mode=m;$('corr-ex').hidden=m!=='ex';$('corr-gm').hidden=m!=='gm';$('corr-m1').setAttribute('aria-pressed',m==='ex');$('corr-m2').setAttribute('aria-pressed',m==='gm');if(m==='gm'&&!GG)ggNew();coDraw()}
+
+/* ---------- Hypothesis test ---------- */
+function htDraw(){
+ const xb=+$('test-x').value,n=+$('test-n').value,a=+$('test-a').value/100,m1=+$('test-m').value,m0=100,se=15/Math.sqrt(n),zc=inv(1-a/2),lo=m0-zc*se,hi=m0+zc*se,z=(xb-m0)/se,p=2*(1-cdf(Math.abs(z))),beta=cdf((hi-m1)/se)-cdf((lo-m1)/se);
+ const A=Math.min(m0-4*se,m1-4*se,xb-se),B=Math.max(m0+4*se,m1+4*se,xb+se);
+ const {x,w,h}=cv('test-c'),M={l:6,r:6,t:44,b:20},yb=h-M.b,sx=axis(x,w,yb,M,A,B,nt(A,B,6)),H=h-M.t-M.b,sy=v=>yb-v/(pdf(0)/se)*H;
+ const f=(mu,v)=>pdf((v-mu)/se)/se;
+ const area=(mu,u,v,col)=>{u=Math.max(u,A);v=Math.min(v,B);if(v<=u)return;x.beginPath();x.moveTo(sx(u),yb);for(let i=0;i<=90;i++){const t=u+(v-u)*i/90;x.lineTo(sx(t),sy(f(mu,t)))}x.lineTo(sx(v),yb);x.closePath();x.fillStyle=col;x.fill()};
+ const line=(mu,col,d,lw)=>{x.beginPath();for(let i=0;i<=220;i++){const t=A+(B-A)*i/220;i?x.lineTo(sx(t),sy(f(mu,t))):x.moveTo(sx(t),sy(f(mu,t)))}x.strokeStyle=col;x.lineWidth=lw;x.setLineDash(d);x.stroke();x.setLineDash([])};
+ area(m1,lo,hi,rgba(C.grey,.3));
+ area(m0,A,lo,rgba(C.dark,.75));area(m0,hi,B,rgba(C.dark,.75));
+ const d=Math.abs(xb-m0);area(m0,A,m0-d,rgba(C.rose,.85));area(m0,m0+d,B,rgba(C.rose,.85));
+ line(m0,C.red,[],2.5);line(m1,C.char,[7,5],2);
+ x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(sx(xb),M.t-4);x.lineTo(sx(xb),yb);x.stroke();
+ lab(x,`x̄ = ${xb.toFixed(1)}`,clamp(sx(xb),34,w-34),M.t-20,C.ink,'center','700 13px');
+ lab(x,'— if H₀ true (μ = 100)',M.l,2,C.red,'left','600 13px');
+ lab(x,`- - real world (μ = ${m1})`,w-M.r,2,C.char,'right','600 13px');
+ const rej=p<a;
+ $('test-out').innerHTML=`<span class="big" style="color:${rej?C.red:C.ink}">${rej?'Reject H₀: significant':'Not enough evidence to reject H₀'}</span>`+nk('p-value',p<.001?'< 0.001':p.toFixed(3))+nk('Power',`${((1-beta)*100).toFixed(0)}%`);
+}
+
+/* ---------- Market returns ---------- */
+let NF=[],NFdf=5;
+function nfGen(){const t=+$('returns-t').value,df=Math.round(30-t*2.7),N=+$('returns-y').value*250,sc=Math.sqrt((df-2)/df);NFdf=df;NF=[];for(let i=0;i<N;i++){let c=0;for(let j=0;j<df;j++){const g=rn();c+=g*g}NF.push(rn()/Math.sqrt(c/df)*sc)}}
+function nfDraw(){
+ const vol=+$('returns-v').value,sd=vol/Math.sqrt(250),N=NF.length,A=-5,B=5,nb=50;
+ const {x,w,h}=cv('returns-c'),M={l:6,r:6,t:24,b:24},sx=v=>M.l+(v-A)/(B-A)*(w-M.l-M.r),yb=h-M.b,Hh=yb-M.t;
+ const H=hist(NF,A,B,nb),top=Math.max(Math.max(...H.c),N*H.bw*pdf(0))*1.05;
+ const col=a=>a<1?C.rose:a<2?rgba(C.red,.65):a<3?C.red:C.dark;
+ H.c.forEach((v,i)=>{const c=A+(i+.5)*H.bw,X0=sx(A+i*H.bw),X1=sx(A+(i+1)*H.bw),hh=Math.max(v?1.5:0,v/top*Hh);x.fillStyle=col(Math.abs(c));x.fillRect(X0+.5,yb-hh,Math.max(1,X1-X0-1),hh)});
+ x.beginPath();for(let i=0;i<=200;i++){const v=A+(B-A)*i/200,y=yb-N*H.bw*pdf(v)/top*Hh;i?x.lineTo(sx(v),y):x.moveTo(sx(v),y)}x.strokeStyle=C.char;x.lineWidth=1.5;x.setLineDash([5,4]);x.stroke();x.setLineDash([]);
+ x.strokeStyle=C.line;x.beginPath();x.moveTo(M.l,yb+.5);x.lineTo(w-M.r,yb+.5);x.stroke();
+ [-4,-3,-2,-1,0,1,2,3,4].forEach(t=>{lab(x,t?`${t>0?'+':'−'}${Math.abs(t)}σ`:'0',sx(t),yb+4,C.mute,'center','600 13px');});
+ lab(x,'beyond 3σ →',w-M.r,2,C.dark,'right','600 13px');
+ const b3=NF.filter(v=>Math.abs(v)>3).length,worst=Math.min(...NF)*sd,e3=N*.0027;
+ $('returns-out').innerHTML=`<span class="big">${b3} days beyond 3σ <span style="color:${C.mute};font-weight:600">· a bell expects ${e3.toFixed(1)}</span></span>`+nk('Worst day',fx(worst)+'%');
+}
+
+/* ---------- Regression to the mean ---------- */
+const RG={s:[],a:[],b:[]};
+function rgGen(){const n=+$('regress-n').value;RG.s=[];RG.a=[];RG.b=[];for(let i=0;i<n;i++){RG.s.push(rn());RG.a.push(rn());RG.b.push(rn())}}
+function rgDraw(){
+ const q=+$('regress-s').value/100,tp=+$('regress-t').value/100,n=RG.s.length,a=[],b=[];
+ for(let i=0;i<n;i++){const k=Math.sqrt(q)*RG.s[i];a.push(1.5+4*(k+Math.sqrt(1-q)*RG.a[i]));b.push(1.5+4*(k+Math.sqrt(1-q)*RG.b[i]))}
+ const idx=[...a.keys()].sort((i,j)=>a[j]-a[i]),tn=Math.max(1,Math.round(n*tp)),top=new Set(idx.slice(0,tn)),cut=a[idx[tn-1]];
+ const L=Math.floor(Math.min(...a,...b))-1,U=Math.ceil(Math.max(...a,...b))+1;
+ const {x,w,h}=cv('regress-c'),M={l:40,r:6,t:22,b:24};
+ const sx=v=>M.l+(v-L)/(U-L)*(w-M.l-M.r),sy=v=>h-M.b-(v-L)/(U-L)*(h-M.t-M.b);
+ x.fillStyle=rgba(C.red,.08);x.fillRect(sx(cut),M.t,w-M.r-sx(cut),h-M.t-M.b);
+ const tk=nt(L,U,5);x.strokeStyle=C.line;x.lineWidth=1;tk.forEach(t=>{x.beginPath();x.moveTo(sx(t),M.t);x.lineTo(sx(t),h-M.b);x.moveTo(M.l,sy(t));x.lineTo(w-M.r,sy(t));x.stroke();lab(x,t+'%',sx(t),h-M.b+4,C.mute);x.fillStyle=C.mute;x.textAlign='right';x.textBaseline='middle';x.fillText(t+'%',M.l-5,sy(t))});
+ lab(x,'↑ this month',M.l,2,C.mute,'left','600 13px');lab(x,`top ${Math.round(tp*100)}% last month →`,w-M.r,2,C.red,'right','700 13px');
+ x.save();x.beginPath();x.rect(M.l,M.t,w-M.l-M.r,h-M.t-M.b);x.clip();
+ x.setLineDash([6,5]);x.strokeStyle=C.grey;x.lineWidth=1.5;x.beginPath();x.moveTo(sx(L),sy(L));x.lineTo(sx(U),sy(U));x.stroke();x.setLineDash([]);
+ const pts=a.map((v,i)=>[v,b[i]]),s=st(pts);
+ x.strokeStyle=C.char;x.lineWidth=2.5;x.beginPath();x.moveTo(sx(L),sy(s.my+s.b*(L-s.mx)));x.lineTo(sx(U),sy(s.my+s.b*(U-s.mx)));x.stroke();
+ pts.forEach((p,i)=>{if(top.has(i))return;x.fillStyle=rgba(C.grey,.8);x.beginPath();x.arc(sx(p[0]),sy(p[1]),2.6,0,7);x.fill()});
+ pts.forEach((p,i)=>{if(!top.has(i))return;x.fillStyle=C.red;x.beginPath();x.arc(sx(p[0]),sy(p[1]),3.8,0,7);x.fill()});
+ x.restore();
+ lab(x,'- - no pull-back   — actual',M.l+6,h-M.b-18,C.mute,'left','600 13px');
+ const avg=a.reduce((p,c)=>p+c,0)/n,t1=[...top].reduce((p,i)=>p+a[i],0)/tn,t2=[...top].reduce((p,i)=>p+b[i],0)/tn,kept=(t2-avg)/(t1-avg)*100;
+ $('regress-out').innerHTML=`<span class="big">Winners kept ${clamp(kept,-99,199).toFixed(0)}% of their lead</span>`+nk(`Top ${Math.round(tp*100)}%`,`${fx(t1)}% → ${fx(t2)}%`);
+}
+
+/* ---------- Bayes ---------- */
+function byDraw(){
+ const br=+$('bayes-b').value/100,se=+$('bayes-s').value/100,spc=+$('bayes-p').value/100,D=Math.round(1000*br),TP=Math.round(D*se),FN=D-TP,FP=Math.round((1000-D)*(1-spc)),TN=1000-D-FP;
+ const {x,w,h}=cv('bayes-c'),cs=Math.min(w/40,h/25),ox=(w-cs*40)/2,oy=(h-cs*25)/2;
+ let i=0;[[TP,C.red],[FN,C.dark],[FP,C.rose],[TN,rgba(C.grey,.45)]].forEach(([c,col])=>{for(let j=0;j<c;j++,i++){x.fillStyle=col;x.beginPath();x.arc(ox+(i%40+.5)*cs,oy+(Math.floor(i/40)+.5)*cs,cs*.37,0,7);x.fill()}});
+ const fl=TP+FP,post=fl?TP/fl*100:0;
+ $('bayes-out').innerHTML=`<span class="big">When the signal fires, it’s a real breakout <span style="color:${C.red}">${post.toFixed(1)}%</span> of the time</span>`+`<span class="k"><b style="color:${C.red}">${TP} real</b> vs <b>${FP} false signals</b> · ${FN} breakouts missed</span>`;
+}
+
+/* ---------- Wiring ---------- */
+const F={'clt-k':v=>v.toLocaleString(),'galton-p':v=>v+'%','ci-lv':v=>v+'%','corr-r':v=>v.toFixed(2),'corr-guess':v=>v.toFixed(2),'test-x':v=>v.toFixed(1),'test-a':v=>v+'%','returns-v':v=>v+'%','returns-t':v=>v+' / 10','returns-y':v=>v+(v>1?' years':' year'),'regress-s':v=>v+'%','regress-t':v=>v+'%','bayes-b':v=>v+'%','bayes-s':v=>v+'%','bayes-p':v=>v+'%'};
+const out=t=>{const o=$(t.id+'-o');if(o)o.textContent=F[t.id]?F[t.id](+t.value):t.value};
+const D={clt:cltDraw,galton:galDraw,ci:ciDraw,corr:coDraw,test:htDraw,returns:nfDraw,regress:rgDraw,bayes:byDraw};
+const INIT={clt:cltReset,galton:galReset,ci:()=>ciGen(true),corr:()=>{coGen();ggNew()},returns:nfGen,regress:rgGen};
+const HND={clt:cltReset,galton:galReset,ci:()=>{ciGen(false);ciDraw()},corr:id=>{if(id==='corr-guess')return;if(id==='corr-n')coGen();coDraw()},test:htDraw,returns:()=>{nfGen();nfDraw()},regress:id=>{if(id==='regress-n')rgGen();rgDraw()},bayes:byDraw};
+const ACT={clt:HND.clt,galton:galReset,ci:()=>{ciGen(true);ciDraw()},corr:()=>{if(CO.mode==='gm')ggNew();else coGen();coDraw()},check:ggCheck,newgame:ggNew,'mode-ex':()=>coMode('ex'),'mode-gm':()=>coMode('gm'),returns:HND.returns,regress:()=>{rgGen();rgDraw()}};
+const done=new Set();var cur=null;
+const ro=new ResizeObserver(()=>{if(cur)requestAnimationFrame(()=>cur&&D[cur]())});
+function show(){let id=location.hash.slice(1);if(!D[id])id=null;cur=id;
+ $('home').hidden=!!id;document.querySelectorAll('section.pg').forEach(s=>s.hidden=s.id!=='t-'+id);
+ ro.disconnect();scrollTo(0,0);
+ if(!id)return;
+ if(!done.has(id)){done.add(id);INIT[id]?.()}
+ ro.observe($('t-'+id).querySelector('.cw'));D[id]()}
+document.querySelectorAll('input[type=range]').forEach(out);
+document.addEventListener('input',e=>{const t=e.target;if(!t.id)return;out(t);HND[t.id.split('-')[0]]?.(t.id)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)ACT[b.dataset.act]?.()});
+addEventListener('hashchange',show);
+const redraw=()=>{readC();if(cur)D[cur]()};
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+function loop(){if(cur==='clt'&&CL.means.length<+$('clt-k').value){cltStep();cltDraw()}if(cur==='galton'&&G.done<G.N){galStep();galDraw()}if(cur==='ci'&&CI.t0&&performance.now()-CI.t0<1000)ciDraw();requestAnimationFrame(loop)}
+readC();icons();show();requestAnimationFrame(loop);
+if(document.fonts)document.fonts.ready.then(()=>{if(cur)D[cur]()});
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
+</body>
+</html>
